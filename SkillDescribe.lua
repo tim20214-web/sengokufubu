@@ -35,8 +35,6 @@ skillDescribe.target = {
 	[81] = _TEXT("自身回復兵力時(武將自身觸發回復時不觸發)"),
 	[82] = _TEXT("敵方回復兵力時"),
 	[83] = _TEXT("受到非友軍傷害被擊破後"),
-	[84] = _TEXT("己方或敵方部隊兵力減少至50%後（直接被擊破時不觸發）"),
-	[85] = _TEXT("己方獲得護盾時"),
 	[101] = _TEXT("敵方單體"),
 	[102] = _TEXT("敵方豎排"),
 	[103] = _TEXT("敵方前排"),
@@ -145,9 +143,6 @@ skillDescribe.target = {
 	[250] = _TEXT("我方已擁有{1}的隨機1部隊"),
 	[251] = _TEXT("我方已擁有{1}的隨機2部隊"),
 	[252] = _TEXT("我方已擁有{1}的隨機3部隊"),
-	[253] = _TEXT("己方奧義最多的部隊"),
-	[254] = _TEXT("己方奧義最多的2部隊"),
-	[255] = _TEXT("己方奧義最多的3部隊"),
 }
 
 skillDescribe.noBuffRound = {[0] = true,[50014] = true, [50015] = true,[50024] = true,[50025] = true}
@@ -288,6 +283,7 @@ function skillDescribe.getTargetDesc(skill)
 	end
 	return targetDesc
 end
+
 function skillDescribe.getTarget(skill)
 	local targetDesc = skillDescribe.getTargetDesc(skill)
 	if Config.LANGUAGE == "en_us" then

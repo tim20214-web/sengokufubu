@@ -8,39 +8,40 @@ WITH TEST AS (
                 CASE
                     WHEN b.type = '1' and b.addType != 3 and b.addType != 4 THEN
                         CASE
-                          WHEN j.value < 0 THEN CONCAT(b.des, j.value / 100.0)
+                          WHEN j.value < 0 THEN CONCAT(b.name, j.value / 100.0)
                           WHEN j.value >= 0 THEN
                             CASE 
                               WHEN b.id = 915 THEN CONCAT('附加等級*', j.value / 1000.0,'的傷害')
                               WHEN b.id = 2009 THEN CONCAT('自身處於護盾狀態時，技能暴擊+35%，最終傷害減免+30%')
-                              WHEN b.showAdd = 1 THEN CONCAT(b.des, '+', j.value / 100.0)
-                              WHEN b.showAdd = 2 THEN CONCAT(b.des, j.value / 100.0, '點')
-                              WHEN b.showAdd != 1 and b.showAdd != 2 THEN CONCAT(b.des)
+                              WHEN b.showAdd = 1 THEN CONCAT(b.name, '+', j.value / 100.0)
+                              WHEN b.showAdd = 2 THEN CONCAT(b.name, j.value / 100.0, '點')
+                              WHEN b.showAdd != 1 and b.showAdd != 2 THEN CONCAT(b.name)
                             END
                         END
                     WHEN b.type != '1' and b.addType = 6 THEN 
                         CASE
                           WHEN b.showAdd = 1 THEN
                             CASE 
-                              WHEN b.type = '2' THEN CONCAT(b.des, '+', j.value, '%')
-                              WHEN b.type != '2' THEN CONCAT(b.des, '+', j.value / 100.0)
+                              WHEN b.type = '2' THEN CONCAT(b.name, '+', j.value, '%')
+                              WHEN b.type != '2' THEN CONCAT(b.name, '+', j.value / 100.0)
                             END
                           WHEN b.showAdd != 1 THEN
-                            CASE 
-                              WHEN b.type = '2' THEN CONCAT(b.des, j.value, '%')
-                              WHEN b.type != '2' THEN CONCAT(b.des, j.value / 100.0)
+                            CASE
+                              WHEN b.type = '2' THEN CONCAT(b.name, j.value, '%')
+                              WHEN b.type != '2' THEN CONCAT(b.name, j.value / 100.0)
                             END
                          END              
                     ELSE 
                       CASE 
                         WHEN b.id = 2003 THEN CONCAT('將自身造成實際傷害的', j.value, '%轉化為自身護盾值（無法觸發覺醒技/突破技）')
                         WHEN b.id = 2004 THEN CONCAT('單次受到直接傷害不會超過最大兵力的', j.value, '%（無法減免重創、混亂、潰散造成的傷害）')
-                        WHEN b.id > 2000 and b.id <= 3000 THEN CONCAT(b.des, j.value)
-                        WHEN j.value < 0 THEN CONCAT(b.des, j.value, '%') 
+                        WHEN b.id > 2000 and b.id <= 3000 THEN CONCAT(b.name, j.value)
+                        WHEN j.value < 0 THEN CONCAT(b.name, j.value, '%') 
                         WHEN j.value >= 0 THEN
                           CASE
-                            WHEN b.id in (76,77,78,79,83,84) THEN CONCAT(REPLACE(b.des, ',', '，'), '+', j.value / 100.0, '%')
-                            ELSE CONCAT(b.des, '+', j.value, '%') 
+                            WHEN b.id in (76,77,78,79,83,84) THEN CONCAT(REPLACE(b.name, ',', '，'), '+', j.value / 100.0, '%')
+                            WHEN b.id in (121,122) THEN CONCAT(format(SUBSTR(b.name, 1, 4) || '%1s' || '(' || SUBSTR(b.name, 6) || ')', CONCAT('+', j.value, '%')))
+                            ELSE CONCAT(b.name, '+', j.value, '%') 
                           END 
                       END
                 END, 
@@ -54,39 +55,41 @@ WITH TEST AS (
                 CASE
                     WHEN c.type = '1' and c.addType != 3 and c.addType != 4 THEN
                         CASE
-                          WHEN k.value < 0 THEN CONCAT(c.des, k.value / 100.0)
+                          WHEN k.value < 0 THEN CONCAT(c.name, k.value / 100.0)
                           WHEN k.value >= 0 THEN
                             CASE 
                               WHEN c.id = 915 THEN CONCAT('附加等級*', k.value / 1000.0,'的傷害')
                               WHEN c.id = 2009 THEN CONCAT('自身處於護盾狀態時，技能暴擊+35%，最終傷害減免+30%')
-                              WHEN c.showAdd = 1 THEN CONCAT(c.des, '+', k.value / 100.0)
-                              WHEN c.showAdd = 2 THEN CONCAT(c.des, k.value / 100.0, '點')
-                              WHEN c.showAdd != 1 and c.showAdd != 2 THEN CONCAT(c.des)
+                              WHEN c.showAdd = 1 THEN CONCAT(c.name, '+', k.value / 100.0)
+                              WHEN c.showAdd = 2 THEN CONCAT(c.name, k.value / 100.0, '點')
+                              WHEN c.showAdd != 1 and c.showAdd != 2 THEN CONCAT(c.name)
                             END
                         END
                     WHEN c.type != '1' and c.addType = 6 THEN 
                         CASE
                           WHEN c.showAdd = 1 THEN
                             CASE 
-                              WHEN c.type = '2' THEN CONCAT(c.des, '+', k.value, '%')
-                              WHEN c.type != '2' THEN CONCAT(c.des, '+', k.value / 100.0)
+                              WHEN c.type = '2' THEN CONCAT(c.name, '+', k.value, '%')
+                              WHEN c.type != '2' THEN CONCAT(c.name, '+', k.value / 100.0)
                             END
                           WHEN c.showAdd != 1 THEN
                             CASE 
-                              WHEN c.type = '2' THEN CONCAT(c.des, k.value, '%')
-                              WHEN c.type != '2' THEN CONCAT(c.des, k.value / 100.0)
+                              WHEN c.id = 1006 THEN CONCAT(format(REPLACE(c.name, '{1}', '%1s'), CONCAT(k.value, '%')))
+                              WHEN c.type = '2' THEN CONCAT(c.name, k.value, '%')
+                              WHEN c.type != '2' THEN CONCAT(c.name, k.value / 100.0)
                             END
                          END              
                     ELSE 
                       CASE 
                         WHEN c.id = 2003 THEN CONCAT('將自身造成實際傷害的', k.value, '%轉化為自身護盾值（無法觸發覺醒技/突破技）')
                         WHEN c.id = 2004 THEN CONCAT('單次受到直接傷害不會超過最大兵力的', k.value, '%（無法減免重創、混亂、潰散造成的傷害）')
-                        WHEN c.id > 2000 and c.id <= 3000 THEN CONCAT(c.des, k.value)
-                        WHEN k.value < 0 THEN CONCAT(c.des, k.value, '%') 
+                        WHEN c.id > 2000 and c.id <= 3000 THEN CONCAT(c.name, k.value)
+                        WHEN k.value < 0 THEN CONCAT(c.name, k.value, '%') 
                         WHEN k.value >= 0 THEN
                           CASE
-                            WHEN c.id in (76,77,78,79,83,84) THEN CONCAT(REPLACE(c.des, ',', '，'), '+', k.value / 100.0, '%')
-                            ELSE CONCAT(c.des, '+', k.value, '%') 
+                            WHEN c.id in (76,77,78,79,83,84) THEN CONCAT(REPLACE(c.name, ',', '，'), '+', k.value / 100.0, '%')
+                            WHEN c.id in (121,122) THEN CONCAT(format(SUBSTR(c.name, 1, 4) || '%1s' || SUBSTR(c.name, 5), CONCAT('+', k.value, '%')))
+                            ELSE CONCAT(c.name, '+', k.value, '%') 
                           END 
                       END
                 END, 

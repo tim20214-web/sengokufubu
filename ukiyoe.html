@@ -9,21 +9,32 @@
         body { font-family: sans-serif; margin: 20px; }
         .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 15px; padding: 12px; background: #f9f9f9; border: 1px solid #ddd; border-radius: 6px; }
         .filter-bar input, .filter-bar select, .filter-bar button { padding: 6px 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; }
-        .filter-bar input { min-width: 220px; }
+        .filter-bar input { min-width: 240px; }
         .filter-bar button { background-color: #fff; cursor: pointer; }
         .filter-bar button:hover { background-color: #eee; }
         .result-count { font-size: 14px; color: #555; margin-left: auto; }
-        table { border-collapse: collapse; width: 100%; font-size: 14px; }
-        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-        th { background-color: #f4f4f4; white-space: nowrap; }
+
+        /* 表格與凍結表頭樣式 */
+        table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; border-top: 1px solid #ccc; border-left: 1px solid #ccc; }
+        th, td { border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { 
+            background-color: #f4f4f4; 
+            white-space: nowrap; 
+            position: sticky; 
+            top: 0; 
+            z-index: 10; 
+            box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.15); 
+        }
         tr:hover { background-color: #fafafa; }
+
+        /* 關鍵字高亮樣式 */
+        mark { background-color: #ffeb3b; color: #000; padding: 1px 2px; border-radius: 2px; font-weight: bold; }
     </style>
 </head>
 <body>
 
     <h2>浮世繪</h2>
 
-    <!-- 篩選控制列 -->
     <div class="filter-bar">
         <input type="text" id="search-input" placeholder="搜尋編號、名稱或效果關鍵字...">
         
@@ -44,8 +55,8 @@
     <script>
         const csvUrl = 'https://raw.githubusercontent.com/tim20214-web/sengokufubu/refs/heads/main/ukiyoe.csv';
         const customHeaders = ['編號', '名稱', '等級', '技能效果', '屬性加成 1', '屬性加成 2'];
-        
-        let allData = []; // 儲存完整原始資料
+
+        let allData = [];
 
         fetch(csvUrl)
             .then(response => {
@@ -59,8 +70,8 @@
                     skipEmptyLines: true,
                     complete: function(results) {
                         allData = results.data;
-                        initDropdowns(allData); // 初始化下拉選單選項
-                        filterAndRender();      // 首次渲染全部資料
+                        initDropdowns(allData);
+                        filterAndRender();
                     },
                     error: function(error) {
                         console.error("PapaParse 解析失敗：", error);
@@ -73,7 +84,6 @@
                 document.getElementById('table-container').innerText = `無法載入檔案: ${error.message}`;
             });
 
-        // 自動從資料中提取不重複的「名稱」與「等級」填入下拉選單
         function initDropdowns(data) {
             const nameSet = new Set();
             const levelSet = new Set();
@@ -91,7 +101,6 @@
                 nameSelect.appendChild(opt);
             });
 
-            // 等級依數字大小排序
             const sortedLevels = Array.from(levelSet).sort((a, b) => Number(a) - Number(b));
             const levelSelect = document.getElementById('level-select');
             sortedLevels.forEach(lv => {
@@ -102,9 +111,9 @@
             });
         }
 
-        // 執行條件篩選並重新繪製表格
         function filterAndRender() {
-            const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+            const rawKeyword = document.getElementById('search-input').value.trim();
+            const lowerKeyword = rawKeyword.toLowerCase();
             const selectedName = document.getElementById('name-select').value;
             const selectedLevel = document.getElementById('level-select').value;
 
@@ -112,24 +121,42 @@
                 const name = (row[1] || '').trim();
                 const level = (row[2] || '').trim();
                 
-                // 檢查名稱與等級下拉選單
                 const matchName = !selectedName || name === selectedName;
                 const matchLevel = !selectedLevel || level === selectedLevel;
-                
-                // 檢查關鍵字（比對整列所有欄位，不分大小寫）
-                const matchKeyword = !keyword || row.some(cell => 
-                    String(cell || '').toLowerCase().includes(keyword)
+                const matchKeyword = !lowerKeyword || row.some(cell => 
+                    String(cell || '').toLowerCase().includes(lowerKeyword)
                 );
 
                 return matchName && matchLevel && matchKeyword;
             });
 
             document.getElementById('result-count').innerText = `共 ${filteredData.length} 筆資料`;
-            displayTable(filteredData);
+            displayTable(filteredData, rawKeyword);
         }
 
-        // 渲染 HTML 表格
-        function displayTable(data) {
+        // 關鍵字高亮處理（僅針對輸入的原字標記底色）
+        function highlightText(text, rawKeyword) {
+            const safeText = escapeHtml(text);
+            if (!rawKeyword) return safeText;
+
+            const pattern = escapeRegex(escapeHtml(rawKeyword));
+            const regex = new RegExp(`(${pattern})`, 'gi');
+            return safeText.replace(regex, '<mark>$1</mark>');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeRegex(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function displayTable(data, rawKeyword) {
             if (!data || data.length === 0) {
                 document.getElementById('table-container').innerText = '找不到符合條件的資料';
                 return;
@@ -142,7 +169,8 @@
             data.forEach(row => {
                 html += '<tr>';
                 for (let i = 0; i < customHeaders.length; i++) {
-                    html += `<td>${row[i] || ''}</td>`;
+                    const cellContent = highlightText(row[i] || '', rawKeyword);
+                    html += `<td>${cellContent}</td>`;
                 }
                 html += '</tr>';
             });
@@ -151,12 +179,10 @@
             document.getElementById('table-container').innerHTML = html;
         }
 
-        // 綁定輸入與選單變更事件
         document.getElementById('search-input').addEventListener('input', filterAndRender);
         document.getElementById('name-select').addEventListener('change', filterAndRender);
         document.getElementById('level-select').addEventListener('change', filterAndRender);
 
-        // 清除所有篩選條件
         document.getElementById('reset-btn').addEventListener('click', () => {
             document.getElementById('search-input').value = '';
             document.getElementById('name-select').value = '';

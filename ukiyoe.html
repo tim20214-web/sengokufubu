@@ -4,39 +4,63 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>浮世繪</title>
-    <!-- 引入 Papa Parse 函式庫 -->
     <script src="https://unpkg.com/papaparse@latest/papaparse.min.js"></script>
     <style>
-        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        body { font-family: sans-serif; margin: 20px; }
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 15px; padding: 12px; background: #f9f9f9; border: 1px solid #ddd; border-radius: 6px; }
+        .filter-bar input, .filter-bar select, .filter-bar button { padding: 6px 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; }
+        .filter-bar input { min-width: 220px; }
+        .filter-bar button { background-color: #fff; cursor: pointer; }
+        .filter-bar button:hover { background-color: #eee; }
+        .result-count { font-size: 14px; color: #555; margin-left: auto; }
+        table { border-collapse: collapse; width: 100%; font-size: 14px; }
         th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-        th { background-color: #f4f4f4; }
+        th { background-color: #f4f4f4; white-space: nowrap; }
+        tr:hover { background-color: #fafafa; }
     </style>
 </head>
 <body>
 
     <h2>浮世繪</h2>
+
+    <!-- 篩選控制列 -->
+    <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="搜尋編號、名稱或效果關鍵字...">
+        
+        <select id="name-select">
+            <option value="">所有名稱</option>
+        </select>
+
+        <select id="level-select">
+            <option value="">所有等級</option>
+        </select>
+
+        <button id="reset-btn">清除條件</button>
+        <span class="result-count" id="result-count"></span>
+    </div>
+
     <div id="table-container">載入中...</div>
 
     <script>
-        // ⚠️ 請務必替換成您的 GitHub Raw 真實網址
         const csvUrl = 'https://raw.githubusercontent.com/tim20214-web/sengokufubu/refs/heads/main/ukiyoe.csv';
+        const customHeaders = ['編號', '名稱', '等級', '技能效果', '屬性加成 1', '屬性加成 2'];
+        
+        let allData = []; // 儲存完整原始資料
 
         fetch(csvUrl)
             .then(response => {
-                if (!response.ok) {
-                    throw new Error(`HTTP 錯誤！狀態碼: ${response.status}`);
-                }
+                if (!response.ok) throw new Error(`HTTP 錯誤！狀態碼: ${response.status}`);
                 return response.text();
             })
             .then(csvText => {
-                // 使用 PapaParse 解析 CSV 文字
                 Papa.parse(csvText, {
-                    header: true,         // 第一列作為欄位名稱
-					delimiter: "\t",      // 指定使用 Tab 分隔，避免內容裡的逗號干擾
-                    skipEmptyLines: true, // 自動跳過空行
+                    header: false,
+                    delimiter: "\t",
+                    skipEmptyLines: true,
                     complete: function(results) {
-                        console.log("解析成功：", results.data); // 偵錯用
-                        displayTable(results.data);
+                        allData = results.data;
+                        initDropdowns(allData); // 初始化下拉選單選項
+                        filterAndRender();      // 首次渲染全部資料
                     },
                     error: function(error) {
                         console.error("PapaParse 解析失敗：", error);
@@ -49,31 +73,96 @@
                 document.getElementById('table-container').innerText = `無法載入檔案: ${error.message}`;
             });
 
-        // 建立 HTML 表格函式
+        // 自動從資料中提取不重複的「名稱」與「等級」填入下拉選單
+        function initDropdowns(data) {
+            const nameSet = new Set();
+            const levelSet = new Set();
+
+            data.forEach(row => {
+                if (row[1]) nameSet.add(row[1].trim());
+                if (row[2]) levelSet.add(row[2].trim());
+            });
+
+            const nameSelect = document.getElementById('name-select');
+            nameSet.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                nameSelect.appendChild(opt);
+            });
+
+            // 等級依數字大小排序
+            const sortedLevels = Array.from(levelSet).sort((a, b) => Number(a) - Number(b));
+            const levelSelect = document.getElementById('level-select');
+            sortedLevels.forEach(lv => {
+                const opt = document.createElement('option');
+                opt.value = lv;
+                opt.textContent = `等級 ${lv}`;
+                levelSelect.appendChild(opt);
+            });
+        }
+
+        // 執行條件篩選並重新繪製表格
+        function filterAndRender() {
+            const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+            const selectedName = document.getElementById('name-select').value;
+            const selectedLevel = document.getElementById('level-select').value;
+
+            const filteredData = allData.filter(row => {
+                const name = (row[1] || '').trim();
+                const level = (row[2] || '').trim();
+                
+                // 檢查名稱與等級下拉選單
+                const matchName = !selectedName || name === selectedName;
+                const matchLevel = !selectedLevel || level === selectedLevel;
+                
+                // 檢查關鍵字（比對整列所有欄位，不分大小寫）
+                const matchKeyword = !keyword || row.some(cell => 
+                    String(cell || '').toLowerCase().includes(keyword)
+                );
+
+                return matchName && matchLevel && matchKeyword;
+            });
+
+            document.getElementById('result-count').innerText = `共 ${filteredData.length} 筆資料`;
+            displayTable(filteredData);
+        }
+
+        // 渲染 HTML 表格
         function displayTable(data) {
             if (!data || data.length === 0) {
-                document.getElementById('table-container').innerText = 'CSV 檔案中沒有資料';
+                document.getElementById('table-container').innerText = '找不到符合條件的資料';
                 return;
             }
             
-            // ⭕ 正確取得第一筆物件的所有 Key 作為表頭
-            const keys = Object.keys(data[0]); 
-            
             let html = '<table><thead><tr>';
-            // 產生表頭 th
-            keys.forEach(key => { html += `<th>${key}</th>`; });
+            customHeaders.forEach(title => { html += `<th>${title}</th>`; });
             html += '</tr></thead><tbody>';
 
-            // 產生資料列 td
             data.forEach(row => {
                 html += '<tr>';
-                keys.forEach(key => { html += `<td>${row[key] || ''}</td>`; });
+                for (let i = 0; i < customHeaders.length; i++) {
+                    html += `<td>${row[i] || ''}</td>`;
+                }
                 html += '</tr>';
             });
             html += '</tbody></table>';
 
             document.getElementById('table-container').innerHTML = html;
         }
+
+        // 綁定輸入與選單變更事件
+        document.getElementById('search-input').addEventListener('input', filterAndRender);
+        document.getElementById('name-select').addEventListener('change', filterAndRender);
+        document.getElementById('level-select').addEventListener('change', filterAndRender);
+
+        // 清除所有篩選條件
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            document.getElementById('search-input').value = '';
+            document.getElementById('name-select').value = '';
+            document.getElementById('level-select').value = '';
+            filterAndRender();
+        });
     </script>
 </body>
 </html>

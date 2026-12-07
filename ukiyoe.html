@@ -14,7 +14,7 @@
 </head>
 <body>
 
-    <h2>覺醒技順序</h2>
+    <h2>浮世繪</h2>
     <div id="table-container">載入中...</div>
 
     <script>
@@ -32,6 +32,7 @@
                 // 使用 PapaParse 解析 CSV 文字
                 Papa.parse(csvText, {
                     header: true,         // 第一列作為欄位名稱
+					delimiter: "\t",      // 指定使用 Tab 分隔，避免內容裡的逗號干擾
                     skipEmptyLines: true, // 自動跳過空行
                     complete: function(results) {
                         console.log("解析成功：", results.data); // 偵錯用

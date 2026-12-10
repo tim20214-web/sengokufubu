@@ -1,0 +1,372 @@
+SELECT 
+    gid,
+    name,
+    cost,
+    level,
+    GROUP_CONCAT(DISTINCT skill_des) AS 奧義技,
+    CASE 
+      WHEN COUNT(awaken_des) > 0 THEN CONCAT(COALESCE(MAX(awaken_Flag), ''), COALESCE(MAX(awaken_state), ''), ',', GROUP_CONCAT(DISTINCT awaken_des))
+      ELSE NULL 
+    END AS 覺醒技
+FROM (
+    -- 取出武將對應 B 表的技能與等級
+    SELECT 
+      a.gid, 
+      a.name, 
+      b.cost, 
+      c.level,
+      CONCAT(
+           --前綴
+           CASE
+             WHEN c.value > 0 and (c.hurtSpecies = 1 or c.hurtSpecies = 1) THEN '造成'
+             WHEN c.value > 0 and c.hurtSpecies = 2 THEN '回復'
+             WHEN c.value > 0 and c.hurtSpecies = 4 THEN '提供'
+             WHEN c.value = 0 and c.rate < 100 THEN CONCAT(c.rate, '%概率賦予')
+             WHEN c.value = 0 and c.buffRate < 100 THEN CONCAT('(', c.buffRate, '%概率)賦予')
+             WHEN c.value = 0 THEN '賦予'
+             ELSE ''
+           END,
+           --目標
+           CASE
+             WHEN c.target = 101 THEN '敵方單體'
+             WHEN c.target = 102 THEN '敵方豎排'
+             WHEN c.target = 103 THEN '敵方前排'
+             WHEN c.target = 104 THEN '敵方後排'
+             WHEN c.target = 105 THEN '敵方全體'
+             WHEN c.target = 106 THEN '敵方隨機1部隊'
+             WHEN c.target = 107 THEN '敵方隨機2部隊'
+             WHEN c.target = 108 THEN '敵方隨機3部隊'
+             WHEN c.target = 109 THEN '敵方發動攻擊部隊'
+             WHEN c.target = 110 THEN '敵方兵力高於90%的部隊'
+             WHEN c.target = 111 THEN '敵方隨機4部隊'
+             WHEN c.target = 112 THEN '敵方兵力最少的部隊'
+             WHEN c.target = 113 THEN '敵方兵力最少的2部隊'
+             WHEN c.target = 114 THEN '敵方橫排'
+             WHEN c.target = 115 THEN '敵方该部队'
+             WHEN c.target = 116 THEN '敵方發動攻擊部隊'
+             WHEN c.target = 117 THEN '敵方單體所在橫排'
+             WHEN c.target = 118 THEN '敵方計策攻擊最高的3部隊'
+             WHEN c.target = 119 THEN '敵方兵力最少的3部隊'
+             WHEN c.target = 120 THEN '敵方物理攻擊最高的3部隊'
+             WHEN c.target = 121 THEN '敵方攻擊最高的部隊'
+             WHEN c.target = 122 THEN '敵方攻擊最高的3部隊'
+             WHEN c.target = 123 THEN '敵方計策攻擊最高的2部隊'
+             WHEN c.target = 124 THEN '敵方攻擊最高的2部隊'
+             WHEN c.target = 125 THEN '敵方正面狀態最多的部隊'
+             WHEN c.target = 126 THEN '敵方兵力最多的部隊'
+             WHEN c.target = 127 THEN '敵方兵力最多的2部隊'
+             WHEN c.target = 128 THEN '敵方兵力最多的3部隊'
+             WHEN c.target = 129 THEN '敵方正面狀態最多的2部隊'
+             WHEN c.target = 130 THEN '敵方後排隨機2部隊'
+             WHEN c.target = 131 THEN '敵方前排隨機2部隊'
+             WHEN c.target = 132 THEN '敵方防禦最高的部隊'
+             WHEN c.target = 133 THEN '敵方防禦最高的2部隊'
+             WHEN c.target = 134 THEN '敵方防禦最高的3部隊'
+             WHEN c.target = 135 THEN '敵方計策防禦最高的部隊'
+             WHEN c.target = 136 THEN '敵方計策防禦最高的2部隊'
+             WHEN c.target = 137 THEN '敵方計策防禦最高的3部隊'
+             WHEN c.target = 138 THEN '敵方物理防禦最高的部隊'
+             WHEN c.target = 139 THEN '敵方物理防禦最高的2部隊'
+             WHEN c.target = 140 THEN '敵方物理防禦最高的3部隊'
+             WHEN c.target = 141 THEN '敵方正面狀態最多的3部隊'
+             WHEN c.target = 142 THEN '敵方奧義最多的部隊'
+             WHEN c.target = 143 THEN '敵方奧義最多的2部隊'
+             WHEN c.target = 144 THEN '敵方奧義最多的3部隊'
+             WHEN c.target = 145 THEN '敵方本回合未行動的隨機1部隊'
+             WHEN c.target = 146 THEN '敵方本回合未行動的隨機2部隊'
+             WHEN c.target = 147 THEN '敵方本回合未行動的隨機3部隊'
+             WHEN c.target = 148 THEN '敵方該部隊相鄰的部隊'
+             WHEN c.target = 149 THEN '敵方物理攻擊最高的部隊'
+             WHEN c.target = 156 THEN '敵方負面狀態最多的部隊'
+             WHEN c.target = 157 THEN '敵方負面狀態最多的2部隊'
+             WHEN c.target = 158 THEN '敵方負面狀態最多的3部隊'
+             WHEN c.target = 201 THEN '自身'
+             WHEN c.target = 202 THEN '我方豎排'
+             WHEN c.target = 203 THEN '我方前排'
+             WHEN c.target = 204 THEN '我方後排'
+             WHEN c.target = 205 THEN '我方全體'
+             WHEN c.target = 206 THEN '我方隨機1部隊'
+             WHEN c.target = 207 THEN '我方隨機2部隊'
+             WHEN c.target = 208 THEN '我方隨機3部隊'
+             WHEN c.target = 209 THEN '我方兵力低於35%的部隊'
+             WHEN c.target = 210 THEN '我方隨機4部隊'
+             WHEN c.target = 211 THEN '豎排友方部隊'
+             WHEN c.target = 212 THEN '我方兵力最少的部隊'
+             WHEN c.target = 213 THEN '我方兵力最少的2部隊'
+             WHEN c.target = 214 THEN '我方橫排'
+             WHEN c.target = 215 THEN '我方横排随机1部队'
+             WHEN c.target = 216 THEN '友方該部隊'
+             WHEN c.target = 217 THEN '我方計策攻擊最高的3部隊'
+             WHEN c.target = 218 THEN '我方物理攻擊最高的3部隊'
+             WHEN c.target = 219 THEN '我方兵力最少的3部隊'
+             WHEN c.target = 220 THEN '我方攻擊最高的3部隊'
+             WHEN c.target = 221 THEN '我方物理攻擊最高的部隊'
+             WHEN c.target = 222 THEN '我方計策攻擊最高的部隊'
+             WHEN c.target = 223 THEN '我方攻擊最高的部隊'
+             WHEN c.target = 224 THEN '自身相鄰的部隊'
+             WHEN c.target = 225 THEN '我方橫排其餘部隊'
+             WHEN c.target = 226 THEN '負面狀態最多的部隊'
+             WHEN c.target = 227 THEN '我方物理攻擊最高的2部隊'
+             WHEN c.target = 228 THEN '我方計策攻擊最高的2部隊'
+             WHEN c.target = 229 THEN '我方攻擊最高的2部隊'
+             WHEN c.target = 230 THEN '我方負面狀態最多的2部隊'
+             WHEN c.target = 233 THEN '我方除自身外兵力最少的部隊'
+             WHEN c.target = 234 THEN '我方除自身外攻擊最高的部隊'
+             WHEN c.target = 235 THEN '我方後排隨機兩部隊'
+             WHEN c.target = 236 THEN '我方前排隨機兩部隊'
+             WHEN c.target = 237 THEN '我方負面狀態最多的3部隊'
+             WHEN c.target = 238 THEN '我方除自身外隨機1部隊'
+             WHEN c.target = 239 THEN '我方兵力最多的2部隊'
+             WHEN c.target = 240 THEN '我方兵力最多的部隊'
+             WHEN c.target = 241 THEN '我方兵力最多的3部隊'
+             WHEN c.target = 242 THEN '我方兵力高於50%的部隊'
+             WHEN c.target = 243 THEN '我方本回合未行動的隨機1部隊'
+             WHEN c.target = 244 THEN '我方本回合未行動的隨機2部隊'
+             WHEN c.target = 245 THEN '我方本回合未行動的隨機3部隊'
+             WHEN c.target = 246 THEN '我方該部隊相鄰的部隊'
+             WHEN c.target = 253 THEN '己方奧義最多的部隊'
+             WHEN c.target = 254 THEN '己方奧義最多的2部隊'
+             WHEN c.target = 255 THEN '己方奧義最多的3部隊'
+           END,
+           --傷害值
+           CASE
+             WHEN c.value > 0 THEN CONCAT(c.value,'%')
+             ELSE ''
+           END,
+           --傷害類型
+           CASE
+             WHEN c.value = 0 THEN ''
+             WHEN c.hurtType = 1 THEN '物理'
+             WHEN c.hurtType = 2 THEN '計策'
+             WHEN c.hurtType = 3 THEN '指定傷害值'
+             WHEN c.hurtType = 4 THEN '其當前兵力的'
+             WHEN c.hurtType = 5 THEN '其最大兵力的'
+             WHEN c.hurtType = 6 THEN '自身當前兵力的'
+             WHEN c.hurtType = 7 THEN '自身最大兵力的'
+           END,
+           --傷害描述
+           CASE
+             WHEN c.value = 0 THEN ''
+             WHEN c.hurtSpecies == 1 THEN '傷害'
+             WHEN c.hurtSpecies == 2 and c.hurtType >= 4 and c.hurtType <=7 THEN '兵力'
+             WHEN c.hurtSpecies == 2 THEN '攻擊的兵力'
+             WHEN c.hurtSpecies == 3 and c.hurtType >= 4 and c.hurtType <=7 THEN '破盾傷害'
+             WHEN c.hurtSpecies == 3 THEN '傷害的破盾傷害'
+             WHEN c.hurtSpecies == 4 and c.hurtType >= 4 and c.hurtType <=7 THEN '護盾值'
+             WHEN c.hurtSpecies == 4 THEN '攻擊的護盾值'
+           END,
+           -- buff
+           CASE
+             WHEN c.buffId = 0 THEN ''
+             WHEN c.value > 0 and c.rate < 100 THEN CONCAT('並有',c.rate,'%概率賦予',d.name)
+             WHEN c.value > 0 and c.buffRate < 100 THEN CONCAT('並有(',c.buffRate,'%概率)賦予',d.name)
+             WHEN c.value > 0 THEN  CONCAT('並賦予',d.name)
+             WHEN c.value <= 0 THEN d.name
+           END,
+           --層數
+           CASE
+             WHEN c.buffId = 0 THEN ''
+             WHEN c.layer > 1 THEN CONCAT('(', c.layer,'層)')
+             ELSE ''
+           END,
+           --回合
+           CASE
+             WHEN c.buffId in (0,50014,50015,50024,50025) THEN ''
+             WHEN c.step > 0 THEN CONCAT('(',c.step, '回合)')
+           END 	    
+	  ) AS skill_des,	 
+	  NULL AS awaken_des,
+             NULL AS awaken_Flag,
+             NULL AS awaken_state
+    FROM cfg_general as a
+    LEFT JOIN cfg_skill as b on a.skillid = b.id
+    LEFT JOIN cfg_skill_result as c on a.skillid = c.skillid
+    LEFT JOIN cfg_buff as d on c.buffId = d.buffid
+
+    UNION ALL
+
+    -- 取出武將對應 C 表的覺醒技與等級
+    SELECT 
+	  a.gid, 
+	  a.name, 
+	  b.cost, 
+	  e.level,
+	  NULL AS skill_des,
+	  CONCAT(	   
+           --前綴
+           CASE
+             WHEN e.value > 0 and (e.hurtSpecies = 1 or e.hurtSpecies = 1) THEN '造成'
+             WHEN e.value > 0 and e.hurtSpecies = 2 THEN '回復'
+             WHEN e.value > 0 and e.hurtSpecies = 4 THEN '提供'
+             WHEN e.value = 0 and e.rate < 100 THEN CONCAT(e.rate, '%概率賦予')
+             WHEN e.value = 0 and e.buffRate < 100 THEN CONCAT('(', e.buffRate, '%概率)賦予')
+             WHEN e.value = 0 THEN '賦予'
+             ELSE ''
+           END,
+           --目標
+           CASE
+             WHEN e.target = 101 THEN '敵方單體'
+             WHEN e.target = 102 THEN '敵方豎排'
+             WHEN e.target = 103 THEN '敵方前排'
+             WHEN e.target = 104 THEN '敵方後排'
+             WHEN e.target = 105 THEN '敵方全體'
+             WHEN e.target = 106 THEN '敵方隨機1部隊'
+             WHEN e.target = 107 THEN '敵方隨機2部隊'
+             WHEN e.target = 108 THEN '敵方隨機3部隊'
+             WHEN e.target = 109 THEN '敵方發動攻擊部隊'
+             WHEN e.target = 110 THEN '敵方兵力高於90%的部隊'
+             WHEN e.target = 111 THEN '敵方隨機4部隊'
+             WHEN e.target = 112 THEN '敵方兵力最少的部隊'
+             WHEN e.target = 113 THEN '敵方兵力最少的2部隊'
+             WHEN e.target = 114 THEN '敵方橫排'
+             WHEN e.target = 115 THEN '敵方该部队'
+             WHEN e.target = 116 THEN '敵方發動攻擊部隊'
+             WHEN e.target = 117 THEN '敵方單體所在橫排'
+             WHEN e.target = 118 THEN '敵方計策攻擊最高的3部隊'
+             WHEN e.target = 119 THEN '敵方兵力最少的3部隊'
+             WHEN e.target = 120 THEN '敵方物理攻擊最高的3部隊'
+             WHEN e.target = 121 THEN '敵方攻擊最高的部隊'
+             WHEN e.target = 122 THEN '敵方攻擊最高的3部隊'
+             WHEN e.target = 123 THEN '敵方計策攻擊最高的2部隊'
+             WHEN e.target = 124 THEN '敵方攻擊最高的2部隊'
+             WHEN e.target = 125 THEN '敵方正面狀態最多的部隊'
+             WHEN e.target = 126 THEN '敵方兵力最多的部隊'
+             WHEN e.target = 127 THEN '敵方兵力最多的2部隊'
+             WHEN e.target = 128 THEN '敵方兵力最多的3部隊'
+             WHEN e.target = 129 THEN '敵方正面狀態最多的2部隊'
+             WHEN e.target = 130 THEN '敵方後排隨機2部隊'
+             WHEN e.target = 131 THEN '敵方前排隨機2部隊'
+             WHEN e.target = 132 THEN '敵方防禦最高的部隊'
+             WHEN e.target = 133 THEN '敵方防禦最高的2部隊'
+             WHEN e.target = 134 THEN '敵方防禦最高的3部隊'
+             WHEN e.target = 135 THEN '敵方計策防禦最高的部隊'
+             WHEN e.target = 136 THEN '敵方計策防禦最高的2部隊'
+             WHEN e.target = 137 THEN '敵方計策防禦最高的3部隊'
+             WHEN e.target = 138 THEN '敵方物理防禦最高的部隊'
+             WHEN e.target = 139 THEN '敵方物理防禦最高的2部隊'
+             WHEN e.target = 140 THEN '敵方物理防禦最高的3部隊'
+             WHEN e.target = 141 THEN '敵方正面狀態最多的3部隊'
+             WHEN e.target = 142 THEN '敵方奧義最多的部隊'
+             WHEN e.target = 143 THEN '敵方奧義最多的2部隊'
+             WHEN e.target = 144 THEN '敵方奧義最多的3部隊'
+             WHEN e.target = 145 THEN '敵方本回合未行動的隨機1部隊'
+             WHEN e.target = 146 THEN '敵方本回合未行動的隨機2部隊'
+             WHEN e.target = 147 THEN '敵方本回合未行動的隨機3部隊'
+             WHEN e.target = 148 THEN '敵方該部隊相鄰的部隊'
+             WHEN e.target = 149 THEN '敵方物理攻擊最高的部隊'
+             WHEN e.target = 156 THEN '敵方負面狀態最多的部隊'
+             WHEN e.target = 157 THEN '敵方負面狀態最多的2部隊'
+             WHEN e.target = 158 THEN '敵方負面狀態最多的3部隊'
+             WHEN e.target = 201 THEN '自身'
+             WHEN e.target = 202 THEN '我方豎排'
+             WHEN e.target = 203 THEN '我方前排'
+             WHEN e.target = 204 THEN '我方後排'
+             WHEN e.target = 205 THEN '我方全體'
+             WHEN e.target = 206 THEN '我方隨機1部隊'
+             WHEN e.target = 207 THEN '我方隨機2部隊'
+             WHEN e.target = 208 THEN '我方隨機3部隊'
+             WHEN e.target = 209 THEN '我方兵力低於35%的部隊'
+             WHEN e.target = 210 THEN '我方隨機4部隊'
+             WHEN e.target = 211 THEN '豎排友方部隊'
+             WHEN e.target = 212 THEN '我方兵力最少的部隊'
+             WHEN e.target = 213 THEN '我方兵力最少的2部隊'
+             WHEN e.target = 214 THEN '我方橫排'
+             WHEN e.target = 215 THEN '我方横排随机1部队'
+             WHEN e.target = 216 THEN '友方該部隊'
+             WHEN e.target = 217 THEN '我方計策攻擊最高的3部隊'
+             WHEN e.target = 218 THEN '我方物理攻擊最高的3部隊'
+             WHEN e.target = 219 THEN '我方兵力最少的3部隊'
+             WHEN e.target = 220 THEN '我方攻擊最高的3部隊'
+             WHEN e.target = 221 THEN '我方物理攻擊最高的部隊'
+             WHEN e.target = 222 THEN '我方計策攻擊最高的部隊'
+             WHEN e.target = 223 THEN '我方攻擊最高的部隊'
+             WHEN e.target = 224 THEN '自身相鄰的部隊'
+             WHEN e.target = 225 THEN '我方橫排其餘部隊'
+             WHEN e.target = 226 THEN '負面狀態最多的部隊'
+             WHEN e.target = 227 THEN '我方物理攻擊最高的2部隊'
+             WHEN e.target = 228 THEN '我方計策攻擊最高的2部隊'
+             WHEN e.target = 229 THEN '我方攻擊最高的2部隊'
+             WHEN e.target = 230 THEN '我方負面狀態最多的2部隊'
+             WHEN e.target = 233 THEN '我方除自身外兵力最少的部隊'
+             WHEN e.target = 234 THEN '我方除自身外攻擊最高的部隊'
+             WHEN e.target = 235 THEN '我方後排隨機兩部隊'
+             WHEN e.target = 236 THEN '我方前排隨機兩部隊'
+             WHEN e.target = 237 THEN '我方負面狀態最多的3部隊'
+             WHEN e.target = 238 THEN '我方除自身外隨機1部隊'
+             WHEN e.target = 239 THEN '我方兵力最多的2部隊'
+             WHEN e.target = 240 THEN '我方兵力最多的部隊'
+             WHEN e.target = 241 THEN '我方兵力最多的3部隊'
+             WHEN e.target = 242 THEN '我方兵力高於50%的部隊'
+             WHEN e.target = 243 THEN '我方本回合未行動的隨機1部隊'
+             WHEN e.target = 244 THEN '我方本回合未行動的隨機2部隊'
+             WHEN e.target = 245 THEN '我方本回合未行動的隨機3部隊'
+             WHEN e.target = 246 THEN '我方該部隊相鄰的部隊'
+             WHEN e.target = 253 THEN '己方奧義最多的部隊'
+             WHEN e.target = 254 THEN '己方奧義最多的2部隊'
+             WHEN e.target = 255 THEN '己方奧義最多的3部隊'
+           END,
+           --傷害值
+           CASE
+             WHEN e.value > 0 THEN CONCAT(e.value,'%')
+             ELSE ''
+           END,
+           --傷害類型
+           CASE
+             WHEN e.value = 0 THEN ''
+             WHEN e.hurtType = 1 THEN '物理'
+             WHEN e.hurtType = 2 THEN '計策'
+             WHEN e.hurtType = 3 THEN '指定傷害值'
+             WHEN e.hurtType = 4 THEN '其當前兵力的'
+             WHEN e.hurtType = 5 THEN '其最大兵力的'
+             WHEN e.hurtType = 6 THEN '自身當前兵力的'
+             WHEN e.hurtType = 7 THEN '自身最大兵力的'
+           END,
+           --傷害描述
+           CASE
+             WHEN e.value = 0 THEN ''
+             WHEN e.hurtSpecies == 1 THEN '傷害'
+             WHEN e.hurtSpecies == 2 and e.hurtType >= 4 and e.hurtType <=7 THEN '兵力'
+             WHEN e.hurtSpecies == 2 THEN '攻擊的兵力'
+             WHEN e.hurtSpecies == 3 and e.hurtType >= 4 and e.hurtType <=7 THEN '破盾傷害'
+             WHEN e.hurtSpecies == 3 THEN '傷害的破盾傷害'
+             WHEN e.hurtSpecies == 4 and e.hurtType >= 4 and e.hurtType <=7 THEN '護盾值'
+             WHEN e.hurtSpecies == 4 THEN '攻擊的護盾值'
+           END,
+           -- buff
+           CASE
+             WHEN e.buffId = 0 THEN ''
+             WHEN e.value > 0 and e.rate < 100 THEN CONCAT('並有',e.rate,'%概率賦予',f.name)
+             WHEN e.value > 0 and e.buffRate < 100 THEN CONCAT('並有(',e.buffRate,'%概率)賦予',f.name)
+             WHEN e.value > 0 THEN CONCAT('並賦予',f.name)
+             WHEN e.value <= 0 THEN f.name
+           END,
+           --層數
+           CASE
+             WHEN e.buffId = 0 THEN ''
+             WHEN e.layer > 1 THEN CONCAT('(', e.layer,'層)')
+             ELSE ''
+           END,
+           --回合
+           CASE
+             WHEN e.buffId in (0,50014,50015,50024,50025) THEN ''
+             WHEN e.step > 0 THEN CONCAT('(',e.step, '回合)')
+           END	  
+	  ) AS awaken_des,
+           --覺醒技前綴
+           CONCAT(
+             CASE
+               WHEN g.vertigoFlag = 0 THEN '(不受動搖影響)'
+               WHEN g.vertigoFlag = 2 THEN '(不受動搖、静默影響)'
+               WHEN g.vertigoFlag = 3 THEN '(不受静默影響)'
+               ELSE NULL
+             END) AS awaken_Flag,
+           h.des as awaken_state
+    FROM cfg_general as a
+    JOIN cfg_skill as b on a.skillid = b.id
+    join cfg_awaken_skill_result as e on a.awakenId = e.skillid 
+    join cfg_buff as f on e.buffId = f.buffid
+    join cfg_awaken_skill as g on a.awakenId = g.id
+    join cfg_awaken_skill_state as h on g.state = h.state
+)
+GROUP BY gid, level
+ORDER BY gid, level;

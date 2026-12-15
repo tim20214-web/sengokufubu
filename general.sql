@@ -7,7 +7,17 @@ SELECT
     CASE 
       WHEN COUNT(awaken_des) > 0 THEN CONCAT(COALESCE(MAX(awaken_Flag), ''), COALESCE(MAX(awaken_state), ''), ',', GROUP_CONCAT(DISTINCT awaken_des), COALESCE(MAX(awaken_UseNum), ''))
       ELSE NULL 
-    END AS 覺醒技
+    END AS 覺醒技,
+    army1,
+    army2,
+    army3,
+    army4,
+    army5,
+    attri1,
+    attri2,
+    attri3,
+    attri4,
+    attri5
 FROM (
     -- 取出武將對應 B 表的技能與等級
     SELECT 
@@ -178,11 +188,35 @@ FROM (
 	  NULL AS awaken_des,
              NULL AS awaken_Flag,
              NULL AS awaken_state,
-             NULL AS awaken_UseNum
+             NULL AS awaken_UseNum,
+             j.name AS army1,
+             k.name AS army2,
+             l.name AS army3,
+             m.name AS army4,
+             CASE
+               WHEN i.armytype5 > 0 THEN n.name
+               ELSE NULL
+             END AS army5,
+             o.describe as attri1,
+             p.describe as attri2,
+             q.describe as attri3,
+             r.describe as attri4,
+             s.describe as attri5
     FROM cfg_general as a
     LEFT JOIN cfg_skill as b on a.skillid = b.id
     LEFT JOIN cfg_skill_result as c on a.skillid = c.skillid
     LEFT JOIN cfg_buff as d on c.buffId = d.buffid
+    LEFT JOIN cfg_general_armytype as i on a.gid = i.gid
+    LEFT JOIN cfg_armytype as j on i.armytype1 = j.id
+    LEFT JOIN cfg_armytype as k on i.armytype2 = k.id
+    LEFT JOIN cfg_armytype as l on i.armytype3 = l.id
+    LEFT JOIN cfg_armytype as m on i.armytype4 = m.id
+    LEFT JOIN cfg_armytype as n on i.armytype5 = n.id
+    LEFT JOIN cfg_gadvance as o on a.skill1 = o.id
+    LEFT JOIN cfg_gadvance as p on a.skill2 = p.id
+    LEFT JOIN cfg_gadvance as q on a.skill3 = q.id
+    LEFT JOIN cfg_gadvance as r on a.skill4 = r.id
+    LEFT JOIN cfg_gadvance as s on a.skill5 = s.id
 
     UNION ALL
 
@@ -376,13 +410,37 @@ FROM (
              CASE
                WHEN g.useNum > 0 THEN CONCAT('(單局戰鬥可觸發', g.useNum, '次)')
                ELSE NULL
-             END) AS awaken_UseNum
+             END) AS awaken_UseNum,
+             j.name AS army1,
+             k.name AS army2,
+             l.name AS army3,
+             m.name AS army4,
+             CASE
+               WHEN i.armytype5 > 0 THEN n.name
+               ELSE NULL
+             END AS army5,
+             o.describe as attri1,
+             p.describe as attri2,
+             q.describe as attri3,
+             r.describe as attri4,
+             s.describe as attri5
     FROM cfg_general as a
     JOIN cfg_skill as b on a.skillid = b.id
     join cfg_awaken_skill_result as e on a.awakenId = e.skillid 
     join cfg_buff as f on e.buffId = f.buffid
     join cfg_awaken_skill as g on a.awakenId = g.id
     join cfg_awaken_skill_state as h on g.state = h.state
+    join cfg_general_armytype as i on a.gid = i.gid
+    join cfg_armytype as j on i.armytype1 = j.id
+    join cfg_armytype as k on i.armytype2 = k.id
+    join cfg_armytype as l on i.armytype3 = l.id
+    join cfg_armytype as m on i.armytype4 = m.id
+    join cfg_armytype as n on i.armytype5 = n.id
+    join cfg_gadvance as o on a.skill1 = o.id
+    join cfg_gadvance as p on a.skill2 = p.id
+    join cfg_gadvance as q on a.skill3 = q.id
+    join cfg_gadvance as r on a.skill4 = r.id
+    join cfg_gadvance as s on a.skill5 = s.id
 )
 GROUP BY gid, level
 ORDER BY gid, level;

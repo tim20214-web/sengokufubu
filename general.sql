@@ -5,7 +5,7 @@ SELECT
     level,
     GROUP_CONCAT(DISTINCT skill_des) AS 奧義技,
     CASE 
-      WHEN COUNT(awaken_des) > 0 THEN CONCAT(COALESCE(MAX(awaken_Flag), ''), COALESCE(MAX(awaken_state), ''), ',', GROUP_CONCAT(DISTINCT awaken_des))
+      WHEN COUNT(awaken_des) > 0 THEN CONCAT(COALESCE(MAX(awaken_Flag), ''), COALESCE(MAX(awaken_state), ''), ',', GROUP_CONCAT(DISTINCT awaken_des), COALESCE(MAX(awaken_UseNum), ''))
       ELSE NULL 
     END AS 覺醒技
 FROM (
@@ -177,7 +177,8 @@ FROM (
 	  ) AS skill_des,	 
 	  NULL AS awaken_des,
              NULL AS awaken_Flag,
-             NULL AS awaken_state
+             NULL AS awaken_state,
+             NULL AS awaken_UseNum
     FROM cfg_general as a
     LEFT JOIN cfg_skill as b on a.skillid = b.id
     LEFT JOIN cfg_skill_result as c on a.skillid = c.skillid
@@ -360,7 +361,22 @@ FROM (
                WHEN g.vertigoFlag = 3 THEN '(不受静默影響)'
                ELSE NULL
              END) AS awaken_Flag,
-           h.des as awaken_state
+           --覺醒技時機  
+           h.des as awaken_state,
+           --覺醒技次數
+           CONCAT(
+             CASE
+               WHEN g.actionUseNum > 0 THEN CONCAT('(單次行動可觸發', g.actionUseNum, '次)')
+               ELSE NULL
+             END,
+             CASE
+               WHEN g.roundUseNum > 0 THEN CONCAT('(單回合可觸發', g.roundUseNum, '次)')
+               ELSE NULL
+             END,
+             CASE
+               WHEN g.useNum > 0 THEN CONCAT('(單局戰鬥可觸發', g.useNum, '次)')
+               ELSE NULL
+             END) AS awaken_UseNum
     FROM cfg_general as a
     JOIN cfg_skill as b on a.skillid = b.id
     join cfg_awaken_skill_result as e on a.awakenId = e.skillid 

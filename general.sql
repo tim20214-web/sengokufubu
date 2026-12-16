@@ -2,11 +2,26 @@ SELECT
     gid,
     name,
     cost,
-    GROUP_CONCAT(DISTINCT skill_des) AS 奧義技,
-    CASE 
-      WHEN COUNT(awaken_des) > 0 THEN CONCAT(COALESCE(MAX(awaken_Flag), ''), COALESCE(MAX(awaken_state), ''), ',', GROUP_CONCAT(DISTINCT awaken_des), COALESCE(MAX(awaken_UseNum), ''))
-      ELSE NULL 
-    END AS 覺醒技,
+    COALESCE(
+      GROUP_CONCAT(DISTINCT skill_des),
+      FIRST_VALUE(GROUP_CONCAT(DISTINCT skill_des)) OVER (
+            PARTITION BY gid 
+            ORDER BY level ASC
+        )) AS 奧義技,
+    COALESCE(
+      CASE 
+        WHEN COUNT(awaken_des) > 0 THEN CONCAT(COALESCE(MAX(awaken_Flag), ''), COALESCE(MAX(awaken_state), ''), ',', GROUP_CONCAT(DISTINCT awaken_des), COALESCE(MAX(awaken_UseNum), ''))
+        ELSE NULL 
+      END,
+      -- 如果level2是NULL，填入Level1的值
+      FIRST_VALUE(
+        CASE 
+          WHEN COUNT(awaken_des) > 0 THEN CONCAT(COALESCE(MAX(awaken_Flag), ''), COALESCE(MAX(awaken_state), ''), ',', GROUP_CONCAT(DISTINCT awaken_des), COALESCE(MAX(awaken_UseNum), ''))
+          ELSE NULL 
+        END) OVER (
+            PARTITION BY gid 
+            ORDER BY level ASC
+        ) ) AS 覺醒技,
     army1,
     army2,
     army3,

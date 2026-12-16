@@ -537,6 +537,22 @@
 		        });
 		    })
             .catch(error => console.error('讀取 CSV 失敗:', error));
+		
+		// 外部查詢帶入
+		
+        // 1. 解析目前網址的查詢參數
+        const urlParams = new URLSearchParams(window.location.search);
+    
+        // 2. 取得名為 'q' 的參數值
+        const query = urlParams.get('q');	
+
+        if (query) {
+            // 將文字自動填入搜尋框
+            document.getElementById('searchInput').value = query;
+			// TODO: 在這裡呼叫你的搜尋函式，例如 doSearch(query);
+            updateTable();
+        }		
+			
     </script>
 </body>
 </html>

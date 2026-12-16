@@ -2,7 +2,6 @@ SELECT
     gid,
     name,
     cost,
-    level,
     GROUP_CONCAT(DISTINCT skill_des) AS 奧義技,
     CASE 
       WHEN COUNT(awaken_des) > 0 THEN CONCAT(COALESCE(MAX(awaken_Flag), ''), COALESCE(MAX(awaken_state), ''), ',', GROUP_CONCAT(DISTINCT awaken_des), COALESCE(MAX(awaken_UseNum), ''))

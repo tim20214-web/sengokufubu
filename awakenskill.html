@@ -10,6 +10,11 @@
         table { border-collapse: collapse; width: 100%; margin-top: 20px; }
         th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
         th { background-color: #f4f4f4; }
+		
+		/* 加上游標提示與懸停變色，讓使用者知道表格可以點擊 */
+        tbody tr { cursor: pointer; }
+        tbody tr:hover { background-color: #f0f0f0; }
+		
     </style>
 </head>
 <body>
@@ -58,7 +63,7 @@
             // ⭕ 正確取得第一筆物件的所有 Key 作為表頭
             const keys = Object.keys(data[0]); 
             
-            let html = '<table><thead><tr>';
+            let html = '<table id="myTable"><thead><tr>';
             // 產生表頭 th
             keys.forEach(key => { html += `<th>${key}</th>`; });
             html += '</tr></thead><tbody>';
@@ -73,6 +78,34 @@
 
             document.getElementById('table-container').innerHTML = html;
         }
+		
+        // 直接監聽整個網頁的點擊事件，完全不受 Papa Parse 載入時間影響
+        document.addEventListener('click', function(event) {
+		
+		    // 1. 檢查點擊的地方是不是在表格的 <tr> 裡面
+            const row = event.target.closest('table tr');
+
+            // 2. 如果沒點到表格列，就什麼都不做
+            if (!row ) return;
+			
+            // 3. 取得該列「第 2 欄 (cells[0])」的文字（若要抓第 2 欄請改 cells[1]）
+            // 若想抓取整列所有文字，可改用 this.innerText
+            const keyword = row.cells[1].innerText.trim();
+	    
+            // 4. 將文字進行 URL 編碼（避免中文或特殊符號造成網址錯誤）
+            const encodedKeyword = encodeURIComponent(keyword);
+	    
+		    if (keyword) {
+                // 5. 帶入參數並跳轉（這裡以 Google 搜尋為例，可換成你的 target.html?q=）
+                const targetUrl = 'https://tim20214-web.github.io/sengokufubu/index.html?q=' + encodedKeyword;
+            
+                // 在目前分頁開啟：
+                window.location.href = targetUrl;
+                
+                // 若想「開新分頁」搜尋，請改用下面這行：
+                //window.open(targetUrl, '_blank');
+			}
+          });
     </script>
 </body>
 </html>

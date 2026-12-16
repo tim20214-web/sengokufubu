@@ -496,14 +496,14 @@
 		                
                         // 首次渲染
                         updateTable();
-		                			},
-		                			error: function(error) {
-		                				console.error("PapaParse 解析失敗：", error);
-		                				document.getElementById('table-container').innerText = 'CSV 解析失敗';
-		                			}
-		                		});
-		                	})
-                        .catch(error => console.error('讀取 CSV 失敗:', error));
+		            },
+		            error: function(error) {
+		            	console.error("PapaParse 解析失敗：", error);
+		            	document.getElementById('table-container').innerText = 'CSV 解析失敗';
+		            }
+		        });
+		    })
+            .catch(error => console.error('讀取 CSV 失敗:', error));
     </script>
 </body>
 </html>

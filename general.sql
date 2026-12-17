@@ -1,4 +1,20 @@
 SELECT 
+    a.id, 
+    b.name, 
+    a.level, 
+    a.des AS 被動技, 
+    c.des AS 突破技,
+    e.describe AS 特殊屬性 
+FROM cfg_peak_ability AS a
+LEFT JOIN cfg_general AS b ON a.gid = b.gid
+LEFT JOIN cfg_peak_skill AS c ON b.awakenId = c.id AND a.level = c.level
+LEFT JOIN cfg_peak_general AS d on a.gid = d.gid
+LEFT JOIN cfg_peak_attribute AS e on d.attrId100 = e.id
+
+select * from cfg_general where gid = 101114
+select * from cfg_awaken_skill_result where skillId=40481
+
+SELECT 
     gid,
     name,
     cost,
@@ -33,16 +49,18 @@ SELECT
     attri4,
     attri5
 FROM (
+    SELECT * FROM (
     -- 取出武將對應 B 表的技能與等級
     SELECT 
       a.gid, 
       a.name, 
       b.cost, 
+      c.id,
       c.level,
       CONCAT(
            --前綴
            CASE
-             WHEN c.value > 0 and (c.hurtSpecies = 1 or c.hurtSpecies = 1) THEN '造成'
+             WHEN c.value > 0 and (c.hurtSpecies = 1 or c.hurtSpecies = 3) THEN '造成'
              WHEN c.value > 0 and c.hurtSpecies = 2 THEN '回復'
              WHEN c.value > 0 and c.hurtSpecies = 4 THEN '提供'
              WHEN c.value = 0 and c.rate < 100 THEN CONCAT(c.rate, '%概率賦予')
@@ -151,6 +169,7 @@ FROM (
              WHEN c.target = 253 THEN '己方奧義最多的部隊'
              WHEN c.target = 254 THEN '己方奧義最多的2部隊'
              WHEN c.target = 255 THEN '己方奧義最多的3部隊'
+			 ELSE ''
            END,
            --傷害值
            CASE
@@ -167,17 +186,19 @@ FROM (
              WHEN c.hurtType = 5 THEN '其最大兵力的'
              WHEN c.hurtType = 6 THEN '自身當前兵力的'
              WHEN c.hurtType = 7 THEN '自身最大兵力的'
+	  ELSE ''
            END,
            --傷害描述
            CASE
              WHEN c.value = 0 THEN ''
-             WHEN c.hurtSpecies == 1 THEN '傷害'
-             WHEN c.hurtSpecies == 2 and c.hurtType >= 4 and c.hurtType <=7 THEN '兵力'
-             WHEN c.hurtSpecies == 2 THEN '攻擊的兵力'
-             WHEN c.hurtSpecies == 3 and c.hurtType >= 4 and c.hurtType <=7 THEN '破盾傷害'
-             WHEN c.hurtSpecies == 3 THEN '傷害的破盾傷害'
-             WHEN c.hurtSpecies == 4 and c.hurtType >= 4 and c.hurtType <=7 THEN '護盾值'
-             WHEN c.hurtSpecies == 4 THEN '攻擊的護盾值'
+             WHEN c.hurtSpecies = 1 THEN '傷害'
+             WHEN c.hurtSpecies = 2 and c.hurtType >= 4 and c.hurtType <=7 THEN '兵力'
+             WHEN c.hurtSpecies = 2 THEN '攻擊的兵力'
+             WHEN c.hurtSpecies = 3 and c.hurtType >= 4 and c.hurtType <=7 THEN '破盾傷害'
+             WHEN c.hurtSpecies = 3 THEN '傷害的破盾傷害'
+             WHEN c.hurtSpecies = 4 and c.hurtType >= 4 and c.hurtType <=7 THEN '護盾值'
+             WHEN c.hurtSpecies = 4 THEN '攻擊的護盾值'
+	  ELSE ''
            END,
            -- buff
            CASE
@@ -186,6 +207,7 @@ FROM (
              WHEN c.value > 0 and c.buffRate < 100 THEN CONCAT('並有(',c.buffRate,'%概率)賦予',d.name)
              WHEN c.value > 0 THEN  CONCAT('並賦予',d.name)
              WHEN c.value <= 0 THEN d.name
+	  ELSE ''
            END,
            --層數
            CASE
@@ -197,6 +219,7 @@ FROM (
            CASE
              WHEN c.buffId in (0,50014,50015,50024,50025) THEN ''
              WHEN c.step > 0 THEN CONCAT('(',c.step, '回合)')
+			 ELSE ''
            END 	    
 	  ) AS skill_des,	 
 	  NULL AS awaken_des,
@@ -239,12 +262,13 @@ FROM (
 	  a.gid, 
 	  a.name, 
 	  b.cost, 
+              e.id,
 	  e.level,
 	  NULL AS skill_des,
 	  CONCAT(	   
            --前綴
            CASE
-             WHEN e.value > 0 and (e.hurtSpecies = 1 or e.hurtSpecies = 1) THEN '造成'
+             WHEN e.value > 0 and (e.hurtSpecies = 1 or e.hurtSpecies = 3) THEN '造成'
              WHEN e.value > 0 and e.hurtSpecies = 2 THEN '回復'
              WHEN e.value > 0 and e.hurtSpecies = 4 THEN '提供'
              WHEN e.value = 0 and e.rate < 100 THEN CONCAT(e.rate, '%概率賦予')
@@ -353,6 +377,7 @@ FROM (
              WHEN e.target = 253 THEN '己方奧義最多的部隊'
              WHEN e.target = 254 THEN '己方奧義最多的2部隊'
              WHEN e.target = 255 THEN '己方奧義最多的3部隊'
+			 ELSE ''
            END,
            --傷害值
            CASE
@@ -369,17 +394,19 @@ FROM (
              WHEN e.hurtType = 5 THEN '其最大兵力的'
              WHEN e.hurtType = 6 THEN '自身當前兵力的'
              WHEN e.hurtType = 7 THEN '自身最大兵力的'
+			 ELSE ''
            END,
            --傷害描述
            CASE
              WHEN e.value = 0 THEN ''
-             WHEN e.hurtSpecies == 1 THEN '傷害'
-             WHEN e.hurtSpecies == 2 and e.hurtType >= 4 and e.hurtType <=7 THEN '兵力'
-             WHEN e.hurtSpecies == 2 THEN '攻擊的兵力'
-             WHEN e.hurtSpecies == 3 and e.hurtType >= 4 and e.hurtType <=7 THEN '破盾傷害'
-             WHEN e.hurtSpecies == 3 THEN '傷害的破盾傷害'
-             WHEN e.hurtSpecies == 4 and e.hurtType >= 4 and e.hurtType <=7 THEN '護盾值'
-             WHEN e.hurtSpecies == 4 THEN '攻擊的護盾值'
+             WHEN e.hurtSpecies = 1 THEN '傷害'
+             WHEN e.hurtSpecies = 2 and e.hurtType >= 4 and e.hurtType <=7 THEN '兵力'
+             WHEN e.hurtSpecies = 2 THEN '攻擊的兵力'
+             WHEN e.hurtSpecies = 3 and e.hurtType >= 4 and e.hurtType <=7 THEN '破盾傷害'
+             WHEN e.hurtSpecies = 3 THEN '傷害的破盾傷害'
+             WHEN e.hurtSpecies = 4 and e.hurtType >= 4 and e.hurtType <=7 THEN '護盾值'
+             WHEN e.hurtSpecies = 4 THEN '攻擊的護盾值'
+			 ELSE ''
            END,
            -- buff
            CASE
@@ -388,6 +415,7 @@ FROM (
              WHEN e.value > 0 and e.buffRate < 100 THEN CONCAT('並有(',e.buffRate,'%概率)賦予',f.name)
              WHEN e.value > 0 THEN CONCAT('並賦予',f.name)
              WHEN e.value <= 0 THEN f.name
+			 ELSE ''
            END,
            --層數
            CASE
@@ -399,6 +427,7 @@ FROM (
            CASE
              WHEN e.buffId in (0,50014,50015,50024,50025) THEN ''
              WHEN e.step > 0 THEN CONCAT('(',e.step, '回合)')
+			 ELSE ''
            END	  
 	  ) AS awaken_des,
            --覺醒技前綴
@@ -439,22 +468,24 @@ FROM (
              r.describe as attri4,
              s.describe as attri5
     FROM cfg_general as a
-    JOIN cfg_skill as b on a.skillid = b.id
-    join cfg_awaken_skill_result as e on a.awakenId = e.skillid 
-    join cfg_buff as f on e.buffId = f.buffid
-    join cfg_awaken_skill as g on a.awakenId = g.id
-    join cfg_awaken_skill_state as h on g.state = h.state
-    join cfg_general_armytype as i on a.gid = i.gid
-    join cfg_armytype as j on i.armytype1 = j.id
-    join cfg_armytype as k on i.armytype2 = k.id
-    join cfg_armytype as l on i.armytype3 = l.id
-    join cfg_armytype as m on i.armytype4 = m.id
-    join cfg_armytype as n on i.armytype5 = n.id
-    join cfg_gadvance as o on a.skill1 = o.id
-    join cfg_gadvance as p on a.skill2 = p.id
-    join cfg_gadvance as q on a.skill3 = q.id
-    join cfg_gadvance as r on a.skill4 = r.id
-    join cfg_gadvance as s on a.skill5 = s.id
-)
+     JOIN cfg_skill as b on a.skillid = b.id
+     join cfg_awaken_skill_result as e on a.awakenId = e.skillid 
+     left join cfg_buff as f on e.buffId = f.buffid
+     left join cfg_awaken_skill as g on a.awakenId = g.id
+     left join cfg_awaken_skill_state as h on g.state = h.state
+     left join cfg_general_armytype as i on a.gid = i.gid
+     left join cfg_armytype as j on i.armytype1 = j.id
+     left join cfg_armytype as k on i.armytype2 = k.id
+     left join cfg_armytype as l on i.armytype3 = l.id
+     left join cfg_armytype as m on i.armytype4 = m.id
+     left join cfg_armytype as n on i.armytype5 = n.id
+     left join cfg_gadvance as o on a.skill1 = o.id
+     left join cfg_gadvance as p on a.skill2 = p.id
+     left join cfg_gadvance as q on a.skill3 = q.id
+     left join cfg_gadvance as r on a.skill4 = r.id
+     left join cfg_gadvance as s on a.skill5 = s.id
+) AS rawdata
+order by id
+) as t
 GROUP BY gid, level
-ORDER BY gid, level;
+ORDER BY gid, level

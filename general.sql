@@ -1,20 +1,4 @@
 SELECT 
-    a.id, 
-    b.name, 
-    a.level, 
-    a.des AS 被動技, 
-    c.des AS 突破技,
-    e.describe AS 特殊屬性 
-FROM cfg_peak_ability AS a
-LEFT JOIN cfg_general AS b ON a.gid = b.gid
-LEFT JOIN cfg_peak_skill AS c ON b.awakenId = c.id AND a.level = c.level
-LEFT JOIN cfg_peak_general AS d on a.gid = d.gid
-LEFT JOIN cfg_peak_attribute AS e on d.attrId100 = e.id
-
-select * from cfg_general where gid = 101114
-select * from cfg_awaken_skill_result where skillId=40481
-
-SELECT 
     gid,
     name,
     cost,

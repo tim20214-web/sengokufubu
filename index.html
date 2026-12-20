@@ -260,11 +260,6 @@
                 <option value="">全部兵種</option>
             </select>
 
-            <select id="versionFilter">
-                <option value="all">顯示全部版本</option>
-                <option value="latest">僅最新調整版本</option>
-            </select>
-
             <div class="data-counter" id="dataCounter">共 0 筆</div>
         </div>
     </div>
@@ -288,6 +283,7 @@
                 { "displayName": "奧義", "name": "cost" },
                 { "displayName": "奧義技", "name": "des" },
                 { "displayName": "覺醒技", "name": "des" },
+                { "displayName": "覺醒技升級", "name": "des" },
                 { "displayName": "兵種", "name": "name" },
                 { "displayName": "屬性", "name": "describe" }
             ],
@@ -313,7 +309,6 @@
 						const searchInput = document.getElementById('searchInput');
 						const costFilter = document.getElementById('costFilter');
 						const armyFilter = document.getElementById('armyFilter');
-						const versionFilter = document.getElementById('versionFilter');
 						const tableHeader = document.getElementById('tableHeader');
 						const tableBody = document.getElementById('tableBody');
 						const dataCounter = document.getElementById('dataCounter');
@@ -342,8 +337,8 @@
                         function initArmyOptions() {
                             const armies = new Set();
                             uniqueRows.forEach(row => {
-                                // 兵種在原陣列 index 5~9
-                                for (let i = 5; i <= 9; i++) {
+                                // 兵種在 CSV 陣列 index 6~10
+                                for (let i = 6; i <= 10; i++) {
                                     if (row[i]) armies.add(row[i]);
                                 }
                             });
@@ -396,19 +391,9 @@
                             const keyword = searchInput.value.trim().toLowerCase();
                             const selectedCost = costFilter.value;
                             const selectedArmy = armyFilter.value;
-                            const selectedVersion = versionFilter.value;
 		                
                             // 1. 版本控制篩選 (若選 'latest'，同 GID 取最後出現者)
-                            let filteredRows = [];
-                            if (selectedVersion === 'latest') {
-                                const latestMap = new Map();
-                                uniqueRows.forEach(row => {
-                                    latestMap.set(row[0], row);
-                                });
-                                filteredRows = Array.from(latestMap.values());
-                            } else {
-                                filteredRows = [...uniqueRows];
-                            }
+                            let filteredRows = [...uniqueRows];
 		                
                             // 2. 條件篩選 (奧義, 兵種, 關鍵字)
                             const finalRows = filteredRows.filter(row => {
@@ -417,8 +402,9 @@
                                 const cost = row[2];
                                 const skillDes = row[3] || '';
                                 const awakenDes = row[4] || '';
-                                const armies = row.slice(5, 10).filter(Boolean);
-                                const stats = row.slice(10, 15).filter(Boolean);
+                                const awakenUpgradeDes = row[5] || '';
+                                const armies = row.slice(6, 11).filter(Boolean);
+                                const stats = row.slice(11, 16).filter(Boolean);
 		                
                                 // 奧義篩選
                                 if (selectedCost !== '' && String(cost) !== selectedCost) {
@@ -435,10 +421,11 @@
                                     const matchName = wildcardMatch(name, keyword);
                                     const matchSkill = wildcardMatch(skillDes, keyword);
                                     const matchAwaken = wildcardMatch(awakenDes, keyword);
+                                    const matchAwakenUpgrade = wildcardMatch(awakenUpgradeDes, keyword);
                                     const matchArmy = armies.some(a => wildcardMatch(a, keyword));
                                     const matchStat = stats.some(s => wildcardMatch(s, keyword));
 		                
-                                    if (!matchName && !matchSkill && !matchAwaken && !matchArmy && !matchStat) {
+                                    if (!matchName && !matchSkill && !matchAwaken && !matchAwakenUpgrade && !matchArmy && !matchStat) {
                                         return false;
                                     }
                                 }
@@ -463,9 +450,10 @@
                                 const cost = row[2];
                                 const skillDes = row[3];
                                 const awakenDes = row[4];
-                                const armies = row.slice(5, 10).filter(Boolean);
+                                const awakenUpgradeDes = row[5];
+                                const armies = row.slice(6, 11).filter(Boolean);
 		                		const armyDisplay = armies.join('、');
-                                const stats = row.slice(10, 15).filter(Boolean);
+                                const stats = row.slice(11, 16).filter(Boolean);
 		                
                                 const tr = document.createElement('tr');
 		                
@@ -503,6 +491,12 @@
                                 awakenTd.className = 'awaken-des';
                                 awakenTd.innerHTML = awakenDes ? highlightText(awakenDes, keyword) : '<span class="null-value">-</span>';
                                 tr.appendChild(awakenTd);
+
+                                // 6. 覺醒技升級
+                                const awakenUpgradeTd = document.createElement('td');
+                                awakenUpgradeTd.className = 'awaken-des';
+                                awakenUpgradeTd.innerHTML = awakenUpgradeDes ? highlightText(awakenUpgradeDes, keyword) : '<span class="null-value">-</span>';
+                                tr.appendChild(awakenUpgradeTd);
 		                
                                 // 6. 合併兵種
                                 const armyTd = document.createElement('td');
@@ -525,7 +519,6 @@
                         searchInput.addEventListener('input', updateTable);
                         costFilter.addEventListener('change', updateTable);
                         armyFilter.addEventListener('change', updateTable);
-                        versionFilter.addEventListener('change', updateTable);
 		                
                         // 首次渲染
                         updateTable();

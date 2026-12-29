@@ -198,6 +198,8 @@ select
           WHEN c.target = 156 THEN '敵方負面狀態最多的部隊'
           WHEN c.target = 157 THEN '敵方負面狀態最多的2部隊'
           WHEN c.target = 158 THEN '敵方負面狀態最多的3部隊'
+          WHEN c.target = 159 THEN '敵方後排隨機1部隊'
+          WHEN c.target = 160 THEN '敵方前排隨機1部隊'
           WHEN c.target = 202 THEN '我方豎排'
           WHEN c.target = 203 THEN '我方前排'
           WHEN c.target = 204 THEN '我方後排'

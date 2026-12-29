@@ -176,6 +176,11 @@ AwakenSkill AS(
     SELECT e.skillid,
            e.level,
            CONCAT(
+              --獨尊
+              CASE
+                WHEN g.supreme = 1 THEN '(獨尊)'
+                ELSE NULL
+              END,
               --覺醒技前綴
               CONCAT(
                  CASE

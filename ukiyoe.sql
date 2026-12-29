@@ -246,6 +246,8 @@ select
           WHEN c.target = 253 THEN '己方奧義最多的部隊'
           WHEN c.target = 254 THEN '己方奧義最多的2部隊'
           WHEN c.target = 255 THEN '己方奧義最多的3部隊'
+          WHEN c.target = 256 THEN '我方後排隨機1部隊'
+          WHEN c.target = 257 THEN '我方前排隨機1部隊'
           ELSE ''
         END,
         e.name,

@@ -141,7 +141,7 @@ select
           WHEN c.value > 0 and c.hurtSpecies = 1 or c.hurtSpecies = 3 THEN '造成'
           WHEN c.value > 0 and c.hurtSpecies = 2 THEN '回復'
           WHEN c.value > 0 and c.hurtSpecies = 4 THEN '提供'
-          WHEN c.value = 0 and c.rate < 100 THEN CONCAT(c.buffRate, '%概率賦予')
+          WHEN c.value = 0 and c.rate < 100 THEN CONCAT(c.rate, '%概率賦予')
           WHEN c.value = 0 and c.buffRate < 100 THEN CONCAT('(', c.buffRate, '%概率)賦予')
           ELSE '賦予'
         END,
@@ -195,6 +195,12 @@ select
           WHEN c.target = 147 THEN '敵方本回合未行動的隨機3部隊'
           WHEN c.target = 148 THEN '敵方該部隊相鄰的部隊'
           WHEN c.target = 149 THEN '敵方物理攻擊最高的部隊'
+          WHEN c.target = 150 THEN  CONCAT('敵方未擁有', e.name, '的隨機1部隊')
+          WHEN c.target = 151 THEN  CONCAT('敵方未擁有', e.name, '的隨機2部隊')
+          WHEN c.target = 152 THEN  CONCAT('敵方未擁有', e.name, '的隨機3部隊')
+          WHEN c.target = 153 THEN  CONCAT('敵方已擁有', e.name, '的隨機1部隊')
+          WHEN c.target = 154 THEN  CONCAT('敵方已擁有', e.name, '的隨機2部隊')
+          WHEN c.target = 155 THEN  CONCAT('敵方已擁有', e.name, '的隨機3部隊')
           WHEN c.target = 156 THEN '敵方負面狀態最多的部隊'
           WHEN c.target = 157 THEN '敵方負面狀態最多的2部隊'
           WHEN c.target = 158 THEN '敵方負面狀態最多的3部隊'
@@ -243,6 +249,12 @@ select
           WHEN c.target = 244 THEN '我方本回合未行動的隨機2部隊'
           WHEN c.target = 245 THEN '我方本回合未行動的隨機3部隊'
           WHEN c.target = 246 THEN '我方該部隊相鄰的部隊'
+          WHEN c.target = 247 THEN CONCAT('我方未擁有', e.name,'的隨機1部隊')
+          WHEN c.target = 248 THEN CONCAT('我方未擁有', e.name,'的隨機2部隊')
+          WHEN c.target = 249 THEN CONCAT('我方未擁有', e.name,'的隨機3部隊')
+          WHEN c.target = 250 THEN CONCAT('我方已擁有', e.name,'的隨機1部隊')
+          WHEN c.target = 251 THEN CONCAT('我方已擁有', e.name,'的隨機2部隊')
+          WHEN c.target = 252 THEN CONCAT('我方已擁有', e.name,'的隨機3部隊')
           WHEN c.target = 253 THEN '己方奧義最多的部隊'
           WHEN c.target = 254 THEN '己方奧義最多的2部隊'
           WHEN c.target = 255 THEN '己方奧義最多的3部隊'
